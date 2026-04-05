@@ -58,70 +58,72 @@ const Footer = () => {
     ];
 
     return (
-        <footer className="relative bg-[#09090B] text-white pt-24 pb-12 overflow-hidden">
-            {/* Decorative Glow */}
-            <div className="absolute top-0 left-1/4 w-96 h-96 bg-[var(--color-brand)]/10 blur-[120px] rounded-full" />
+        <footer className="relative bg-[#050505] text-white pt-32 pb-16 overflow-hidden border-t border-white/5">
+            {/* Architectural Grid Background */}
+            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik02MCAwaC0xdjYwSDBWMGgxdjU5aDU5VjB6IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz4KPC9zdmc+')] opacity-20" />
+            
+            {/* Decorative Pulse */}
+            <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-white/5 blur-[120px] rounded-full pointer-events-none" />
 
             <div className="container relative z-10">
                 {/* Main Footer Content */}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-8 gap-y-12 mb-20">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-8 gap-y-16 mb-24">
                     {/* Brand Column */}
-                    <div className="col-span-2 md:col-span-3 lg:col-span-2">
-                        <Link to="/" className="flex items-center gap-3 mb-8 group">
-                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--color-brand)] to-[var(--color-brand-light)] flex items-center justify-center text-white font-black text-2xl shadow-xl shadow-[var(--color-brand)]/20 transition-transform duration-500 group-hover:rotate-12">
-                                N
+                    <div className="col-span-2 md:col-span-3 lg:col-span-2 pr-8">
+                        <Link to="/" className="flex items-center gap-4 mb-10 group inline-flex">
+                            <div className="w-12 h-12 rounded-[12px] bg-white flex items-center justify-center text-black font-black text-2xl transition-all duration-700 group-hover:bg-black group-hover:text-white group-hover:border group-hover:border-white/20 group-hover:rounded-full group-hover:rotate-180 overflow-hidden relative">
+                                <span className="relative z-10 transition-transform duration-700 group-hover:-rotate-180">N</span>
                             </div>
-                            <span className="text-2xl font-black tracking-tighter">NexMart</span>
+                            <span className="text-3xl font-black tracking-tighter lowercase">nexmart<span className="text-gray-500">.</span></span>
                         </Link>
-                        <p className="text-gray-400 text-sm mb-10 max-w-xs leading-relaxed font-medium">
+                        <p className="text-gray-400 text-[11px] uppercase tracking-[0.2em] mb-12 max-w-xs leading-relaxed font-black">
                             The definitive destination for premium curation. Experience a world-class marketplace where quality meets global accessibility.
                         </p>
 
-                        {/* Newsletter */}
+                        {/* Newsletter Protocol */}
                         <div className="mb-10">
-                            <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[var(--color-brand)] mb-6">Join the Circle</h4>
-                            <div className="flex gap-2 p-1.5 bg-white/5 rounded-2xl border border-white/10 focus-within:border-[var(--color-brand)] transition-all">
+                            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-white mb-6">Establish Connection</h4>
+                            <div className="flex gap-2 p-1.5 bg-white/5 rounded-[16px] border border-white/10 focus-within:border-white/40 focus-within:bg-white/10 transition-all duration-500">
                                 <input
                                     type="email"
-                                    placeholder="your@email.com"
-                                    className="flex-1 px-4 py-2 bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none"
+                                    placeholder="transmit@email.com"
+                                    className="flex-1 px-4 py-3 bg-transparent text-[11px] font-black tracking-widest uppercase text-white placeholder-gray-600 focus:outline-none"
                                 />
-                                <button className="px-6 py-2.5 bg-white text-black text-xs font-black uppercase tracking-widest rounded-xl hover:bg-[var(--color-brand)] hover:text-white transition-all duration-300">
-                                    Join
+                                <button className="px-8 py-3 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-[12px] hover:bg-gray-200 hover:scale-95 transition-all duration-300">
+                                    Sync
                                 </button>
                             </div>
                         </div>
-
-                        {/* Social Links */}
-                        <div className="flex gap-4">
+                        {/* Social Network */}
+                        <div className="flex gap-3">
                             {socialLinks.map((social) => (
                                 <a
                                     key={social.name}
                                     href={social.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center text-gray-400 hover:bg-[var(--color-brand)] hover:text-white hover:-translate-y-1 transition-all duration-300 border border-white/5"
+                                    className="w-12 h-12 rounded-[16px] bg-white/5 flex items-center justify-center text-white hover:bg-white hover:text-black hover:-translate-y-1 transition-all duration-500 border border-white/5"
                                     aria-label={social.name}
                                 >
                                     <Icon icon={social.icon} className="w-5 h-5" />
                                 </a>
                             ))}
                         </div>
-                    </div>
+                    </div> {/* Added missing closing tag for Brand Column mb-10 block */}
 
                     {/* Navigation Columns */}
                     {['shop', 'vendors', 'company', 'support'].map((section) => (
                         <div key={section}>
-                            <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-white mb-8">{section}</h4>
-                            <ul className="space-y-4">
+                            <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-gray-500 mb-8">{section}</h4>
+                            <ul className="space-y-5">
                                 {footerLinks[section].map((link) => (
                                     <li key={link.name}>
                                         <Link
                                             to={link.href}
-                                            className="text-[13px] font-bold text-gray-400 hover:text-[var(--color-brand)] transition-colors inline-block group"
+                                            className="text-[11px] font-bold text-gray-300 hover:text-white transition-colors inline-block group uppercase tracking-widest relative"
                                         >
                                             {link.name}
-                                            <span className="block h-px w-0 bg-[var(--color-brand)] group-hover:w-full transition-all duration-300" />
+                                            <span className="absolute -bottom-1 left-0 h-px w-0 bg-white group-hover:w-full transition-all duration-500" />
                                         </Link>
                                     </li>
                                 ))}
@@ -131,18 +133,18 @@ const Footer = () => {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="pt-12 border-t border-white/5">
+                <div className="pt-16 border-t border-white/5 mt-16">
                     <div className="flex flex-col lg:flex-row justify-between items-center gap-10">
-                        <div className="flex flex-col items-center lg:items-start gap-2">
-                            <p className="text-gray-500 text-[13px] font-bold">
+                        <div className="flex flex-col items-center lg:items-start gap-4">
+                            <p className="text-gray-500 text-[10px] font-black uppercase tracking-[0.3em]">
                                 © 2026 NEXMART HOLDINGS. ALL RIGHTS RESERVED.
                             </p>
-                            <div className="flex gap-6 mt-2">
+                            <div className="flex gap-8 mt-2">
                                 {footerLinks.legal.map((link) => (
                                     <Link
                                         key={link.name}
                                         to={link.href}
-                                        className="text-[11px] font-black uppercase tracking-widest text-gray-600 hover:text-white transition-colors"
+                                        className="text-[9px] font-black uppercase tracking-[0.3em] text-gray-600 hover:text-white transition-colors"
                                     >
                                         {link.name}
                                     </Link>
@@ -150,11 +152,11 @@ const Footer = () => {
                             </div>
                         </div>
 
-                        {/* Payment Methods */}
-                        <div className="flex flex-col items-center lg:items-end gap-5">
-                            <div className="flex items-center gap-3">
-                                <Icon icon="solar:shield-check-bold" className="text-[var(--color-success)] w-5 h-5" />
-                                <span className="text-gray-500 text-[11px] font-black uppercase tracking-widest">Global Secure Transactions</span>
+                        {/* Payment Protocols */}
+                        <div className="flex flex-col items-center lg:items-end gap-6">
+                            <div className="flex items-center gap-3 bg-white/5 px-4 py-2 rounded-full border border-white/5">
+                                <Icon icon="solar:shield-check-bold" className="text-white w-4 h-4" />
+                                <span className="text-gray-400 text-[9px] font-black uppercase tracking-[0.3em]">Encrypted Framework</span>
                             </div>
                             <div className="flex flex-wrap justify-center gap-4">
                                 {paymentMethods.map((method) => (

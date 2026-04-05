@@ -26,8 +26,6 @@ const VendorStore = () => {
                 ]);
                 setRealVendor(vendorRes.data);
                 setRealProducts(productsRes.data.data || []);
-                console.log('Vendor Detail Loaded:', vendorRes.data);
-                console.log('Vendor Products Loaded:', productsRes.data.data);
                 setLoading(false);
             } catch (error) {
                 console.error('Failed to fetch vendor data:', error);
@@ -38,336 +36,299 @@ const VendorStore = () => {
         fetchVendorData();
     }, [slug]);
 
-    // Find vendor or default to first
     const vendor = useMemo(() => {
         if (realVendor) return realVendor;
         return mockVendors.find(v => v.slug === slug) || mockVendors[0];
     }, [realVendor, slug]);
 
-    // Filter products for this vendor
     const vendorProducts = useMemo(() => {
-        // Source of truth: Real data if vendor is loaded
         let items = realVendor ? [...realProducts] : allMockProducts.filter(p => p.vendorSlug === vendor?.slug);
-
         let filtered = [...items];
 
         if (searchQuery) {
             filtered = filtered.filter(p =>
-                (p.name || p.shop_name || '').toLowerCase().includes(searchQuery.toLowerCase())
+                (p.name || '').toLowerCase().includes(searchQuery.toLowerCase())
             );
         }
 
-        if (sortBy === 'price_asc') return filtered.sort((a, b) => a.price - b.price);
-        if (sortBy === 'price_desc') return filtered.sort((a, b) => b.price - a.price);
-        return filtered; // Default newest (mock data order)
+        if (sortBy === 'price_asc') filtered.sort((a, b) => a.price - b.price);
+        if (sortBy === 'price_desc') filtered.sort((a, b) => b.price - a.price);
+        
+        return filtered;
     }, [realVendor, realProducts, vendor, searchQuery, sortBy]);
 
-    const stats = [
-        { label: 'Trust Score', value: `${vendor?.rating || 5.0}/5.0`, icon: 'solar:medal-star-bold-duotone' },
-        { label: 'Artifacts', value: vendor?.products_count || vendorProducts.length, icon: 'solar:box-minimalistic-bold-duotone' },
-        { label: 'Followers', value: (vendor?.followers || 0).toLocaleString(), icon: 'solar:users-group-rounded-bold-duotone' },
-        { label: 'Response', value: vendor?.responseTime || '1 hour', icon: 'solar:chat-round-dots-bold-duotone' },
-    ];
+    // Group products by category for collection view
+    const collections = useMemo(() => {
+        const groups = {};
+        vendorProducts.forEach(p => {
+            const cat = p.category_name || p.category || 'Standard Archive';
+            if (!groups[cat]) groups[cat] = [];
+            groups[cat].push(p);
+        });
+        return groups;
+    }, [vendorProducts]);
+
+    if (loading) return (
+        <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+            <div className="w-24 h-px bg-white/20 relative overflow-hidden">
+                <div className="absolute inset-0 bg-white animate-slide-infinite" />
+            </div>
+        </div>
+    );
 
     return (
-        <div className="bg-white min-h-screen">
+        <div className="bg-[#FAFAFA] min-h-screen font-sans selection:bg-black selection:text-white">
             <Header />
 
-            <main className="pt-16 md:pt-20">
-                {/* Cinematic Hero Section */}
-                <div className="relative h-[40vh] md:h-[50vh] overflow-hidden group">
-                    <img
-                        src={vendor.banner || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop'}
-                        alt={vendor.shop_name || vendor.name}
-                        className="w-full h-full object-cover transition-transform duration-[2000ms] group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+            <main>
+                {/* Full-Bleed Parallax Cover */}
+                <section className="relative h-screen overflow-hidden group">
+                    <div className="absolute inset-0 bg-black">
+                        <img
+                            src={vendor.banner || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop'}
+                            alt={vendor.shop_name}
+                            className="w-full h-full object-cover opacity-50 transition-transform duration-[3s] scale-110 group-hover:scale-100"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
+                    </div>
 
-                    {/* Floating Breadcrumb */}
-                    <div className="absolute top-8 left-0 right-0 z-10">
+                    <div className="absolute inset-0 z-10 flex flex-col justify-center items-center text-center">
                         <div className="container">
-                            <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.4em] text-white/60">
-                                <Link to="/" className="hover:text-white transition-colors">Archive</Link>
-                                <Icon icon="solar:alt-arrow-right-linear" className="w-2.5 h-2.5" />
-                                <span className="text-white">Vendor Vault</span>
-                                <Icon icon="solar:alt-arrow-right-linear" className="w-2.5 h-2.5" />
-                                <span className="text-[var(--color-brand)]">{vendor.shop_name || vendor.name}</span>
-                            </div>
+                            <h4 className="text-[10px] font-black text-white/40 uppercase tracking-[0.8em] mb-8 animate-fade-in-up">
+                                [ ESTABLISHED.ARCHIVE.PROTOCOL ]
+                            </h4>
+                            <h1 className="text-[80px] md:text-[200px] font-black text-white leading-[0.8] tracking-tighter uppercase italic mb-8 relative">
+                                <span className="block">{vendor.shop_name || vendor.name}</span>
+                                <span className="block outline-text-white opacity-20 absolute top-0 left-0 right-0 -translate-y-4 group-hover:translate-y-0 transition-transform duration-1000">
+                                    {vendor.shop_name || vendor.name}
+                                </span>
+                            </h1>
+                            <p className="text-white/60 text-xl font-bold uppercase tracking-[0.3em] max-w-2xl mx-auto">
+                                {vendor.tagline || 'Technical Artisan Repository'}
+                            </p>
                         </div>
                     </div>
 
-                    {/* Integrated Identity Card */}
-                    <div className="absolute -bottom-px left-0 right-0">
-                        <div className="container">
-                            <div className="bg-white rounded-t-[48px] p-8 md:p-12 shadow-3xl flex flex-col md:flex-row md:items-end justify-between gap-10 border-x border-t border-gray-100 relative">
-                                <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-                                    <div className="relative">
-                                        <div className="w-32 h-32 md:w-40 md:h-40 rounded-[32px] bg-black flex items-center justify-center text-white text-5xl font-black shadow-2xl border-8 border-white -mt-24 md:-mt-32 relative z-20 overflow-hidden">
-                                            {vendor.logo ? <img src={vendor.logo} alt={vendor.shop_name} className="w-full h-full object-cover" /> : (vendor.avatar || (vendor.shop_name || vendor.name).charAt(0))}
-                                        </div>
-                                        <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-emerald-500 border-4 border-white z-30 flex items-center justify-center">
-                                            <Icon icon="solar:verified-check-bold" className="w-5 h-5 text-white" />
-                                        </div>
-                                    </div>
-
-                                    <div className="text-center md:text-left">
-                                        <div className="flex items-center justify-center md:justify-start gap-4 mb-2">
-                                            <h1 className="text-3xl md:text-5xl font-black tracking-tighter text-black lowercase">
-                                                {vendor?.shop_name || vendor?.name}<span className="text-[var(--color-brand)]">.</span>
-                                            </h1>
-                                            <Badge variant="success" className="bg-emerald-50 text-emerald-600 border-none px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest hidden sm:block">
-                                                Certified Archive
-                                            </Badge>
-                                        </div>
-                                        <p className="text-gray-400 font-bold tracking-tight text-lg mb-4 max-w-md">
-                                            {vendor?.tagline || 'Premium Artisan'}
-                                        </p>
-                                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-6">
-                                            {stats.map(s => (
-                                                <div key={s.label} className="flex items-center gap-2 group">
-                                                    <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center text-gray-400 group-hover:text-black transition-colors">
-                                                        <Icon icon={s.icon} className="w-4 h-4" />
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xs font-black text-black leading-none">{s.value}</p>
-                                                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 transition-colors">{s.label}</p>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
+                    {/* Identities Overlay */}
+                    <div className="absolute bottom-12 left-0 right-0 z-20">
+                        <div className="container flex justify-between items-end">
+                            <div className="flex items-center gap-8">
+                                <div className="w-24 h-24 bg-black border border-white/20 p-2 overflow-hidden hover:scale-105 transition-transform duration-700">
+                                    {vendor.logo ? (
+                                        <img src={vendor.logo} alt="Logo" className="w-full h-full object-cover grayscale" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center text-white text-3xl font-black italic">{(vendor.shop_name || vendor.name).charAt(0)}</div>
+                                    )}
+                                </div>
+                                <div className="text-white">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-1">Syndicate Level</p>
+                                    <div className="flex items-center gap-2">
+                                        <Icon icon="solar:medal-star-bold" className="text-[var(--color-brand)]" />
+                                        <span className="font-black italic uppercase tracking-tighter">Elite Merchant</span>
                                     </div>
                                 </div>
-
-                                <div className="flex items-center gap-4 w-full md:w-auto">
-                                    <Button
-                                        variant={following ? 'secondary' : 'primary'}
-                                        className={`flex-1 md:flex-none h-14 px-10 rounded-2xl shadow-xl transition-all duration-500 scale-100 active:scale-95 ${following ? 'bg-black text-white' : 'bg-[var(--color-brand)]'}`}
-                                        onClick={() => setFollowing(!following)}
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <Icon icon={following ? "solar:check-read-bold" : "solar:user-plus-bold"} className="w-5 h-5" />
-                                            <span className="text-[10px] font-black uppercase tracking-[0.2em]">{following ? 'Aligned' : 'Follow'}</span>
-                                        </div>
-                                    </Button>
-                                    <Button variant="ghost" className="w-14 h-14 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                                        <Icon icon="solar:chat-round-call-bold-duotone" className="w-6 h-6" />
-                                    </Button>
-                                    <Button variant="ghost" className="w-14 h-14 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                                        <Icon icon="solar:share-bold-duotone" className="w-6 h-6" />
-                                    </Button>
-                                </div>
+                            </div>
+                            
+                            <div className="flex gap-4">
+                                <button 
+                                    onClick={() => setFollowing(!following)}
+                                    className={`px-10 py-5 text-[10px] font-black uppercase tracking-widest transition-all duration-500 rounded-sm border ${following ? 'bg-white text-black border-white' : 'bg-transparent text-white border-white/20 hover:bg-white hover:text-black'}`}
+                                >
+                                    {following ? 'SYNCED' : 'ESTABLISH.SYNC'}
+                                </button>
+                                <button className="w-16 h-16 flex items-center justify-center border border-white/20 text-white hover:bg-white hover:text-black transition-all">
+                                    <Icon icon="solar:share-linear" className="w-6 h-6" />
+                                </button>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                {/* Main Store Interface */}
-                <div className="container py-12">
-                    <div className="flex flex-col lg:flex-row gap-12">
-                        {/* Sidebar Information */}
+                <div className="container py-32">
+                    <div className="flex flex-col lg:flex-row gap-20">
+                        
+                        {/* Glassmorphic Manifesto Column */}
                         <aside className="lg:w-80 flex-shrink-0">
-                            <div className="sticky top-24 space-y-8">
-                                {/* About Card */}
-                                <div className="bg-gray-50 border border-black/5 rounded-[40px] p-10">
-                                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 mb-8 flex items-center gap-3">
-                                        <Icon icon="solar:document-text-bold-duotone" className="w-5 h-5 text-black" />
-                                        Manifesto
+                            <div className="sticky top-32 space-y-12">
+                                <div className="bg-white border border-black/5 p-12 transition-all hover:border-black/20 group">
+                                    <h3 className="text-[10px] font-black uppercase tracking-[0.4em] mb-10 pb-4 border-b border-black/5 flex justify-between items-center italic">
+                                        The.Manifesto
+                                        <Icon icon="solar:document-text-linear" className="w-4 h-4 text-black/20" />
                                     </h3>
-                                    <p className="text-sm font-bold text-gray-400 leading-relaxed mb-10">
-                                        {vendor?.description || 'A premium shop dedicated to quality artifacts.'}
+                                    <p className="text-gray-400 text-sm font-bold leading-relaxed mb-12">
+                                        {vendor.description || 'This archive is a curated selection of technical artifacts, focused on architectural longevity and functional aesthetic.'}
                                     </p>
-                                    <div className="space-y-4">
-                                        <div className="flex justify-between items-center py-4 border-t border-black/5">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Archived Since</span>
-                                            <span className="text-xs font-black text-black">{vendor?.memberSince || '2024'}</span>
+                                    
+                                    <div className="space-y-6">
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-[8px] font-black uppercase tracking-widest text-black/30">Release_Count</span>
+                                            <span className="text-xl font-black tracking-tighter italic">{vendorProducts.length} ARTIFACTS</span>
                                         </div>
-                                        <div className="flex justify-between items-center py-4 border-t border-black/5">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Response Rate</span>
-                                            <span className="text-xs font-black text-emerald-500">{vendor?.responseRate || '100%'}</span>
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-[8px] font-black uppercase tracking-widest text-black/30">Member_Since</span>
+                                            <span className="text-xl font-black tracking-tighter italic">{vendor.memberSince || '2024.X'}</span>
                                         </div>
                                     </div>
-                                </div>
 
-                                {/* Newsletter / Follow CTA */}
-                                <div className="bg-black rounded-[40px] p-10 text-white relative overflow-hidden group shadow-2xl">
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--color-brand)] opacity-20 rounded-full blur-[60px] -translate-y-1/2 translate-x-1/2" />
-                                    <h4 className="text-lg font-black tracking-tight mb-4 relative z-10">Sync with {vendor.shop_name || vendor.name}</h4>
-                                    <p className="text-xs text-white/50 font-bold mb-8 relative z-10 leading-relaxed">Receive notifications for exclusive archive arrivals and curated collection drops.</p>
-                                    <div className="relative z-10 space-y-3">
-                                        <input
-                                            type="email"
-                                            placeholder="COMM_CHANNEL@EMAIL.COM"
-                                            className="w-full h-14 bg-white/10 border-none rounded-2xl px-6 text-[10px] font-black uppercase tracking-widest placeholder:text-white/20 focus:ring-2 focus:ring-[var(--color-brand)] transition-all"
+                                    {/* Blueprint line decorations */}
+                                    <div className="absolute top-0 right-0 w-8 h-8 pointer-events-none">
+                                        <div className="absolute top-0 right-0 w-px h-full bg-black/10" />
+                                        <div className="absolute top-0 right-0 w-full h-px bg-black/10" />
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-black p-12 text-white relative overflow-hidden group">
+                                    <div className="absolute -right-4 -top-4 w-16 h-16 border border-white/10 group-hover:scale-150 transition-transform duration-1000 pointer-events-none" />
+                                    <h4 className="text-lg font-black uppercase tracking-tighter italic mb-4">Direct.Comms</h4>
+                                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest leading-relaxed mb-10">Notify me on drop</p>
+                                    <div className="space-y-4">
+                                        <input 
+                                            type="email" 
+                                            placeholder="NODE_ADDRESS@DOMAIN.SYS"
+                                            className="w-full h-14 bg-white/5 border-none px-6 text-[10px] font-black uppercase tracking-widest focus:ring-1 focus:ring-white/20 transition-all outline-none"
                                         />
-                                        <Button className="w-full h-14 bg-[var(--color-brand)] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:scale-[1.02] shadow-xl">Establish Protocol</Button>
+                                        <button className="w-full h-14 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] hover:bg-[#00D1FF] hover:text-white transition-all duration-500 italic">Establish.Link</button>
                                     </div>
                                 </div>
                             </div>
                         </aside>
 
-                        {/* Inventory Section */}
+                        {/* Inventory Repository */}
                         <div className="flex-1 min-w-0">
-                            {/* Refinement Bar */}
-                            <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-12">
-                                <div className="flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-[28px] p-2 overflow-x-auto scrollbar-none w-full md:w-auto">
+                            
+                            {/* Refinement Interface */}
+                            <div className="flex flex-col xl:flex-row justify-between items-center gap-8 mb-24 border-b border-black/5 pb-12">
+                                <div className="flex gap-12">
                                     {['products', 'reviews', 'policies'].map(tab => (
-                                        <button
+                                        <button 
                                             key={tab}
                                             onClick={() => setActiveTab(tab)}
-                                            className={`px-8 py-4 rounded-[20px] text-[10px] font-black uppercase tracking-[0.2em] transition-all whitespace-nowrap ${activeTab === tab ? 'bg-black text-white shadow-xl scale-105' : 'text-gray-400 hover:text-black hover:bg-white'}`}
+                                            className={`relative pb-4 text-[11px] font-black uppercase tracking-[0.4em] transition-all italic ${activeTab === tab ? 'text-black' : 'text-black/20 hover:text-black'}`}
                                         >
                                             {tab}
-                                            {tab === 'products' && <span className="ml-2 opacity-50">[{vendorProducts.length}]</span>}
+                                            {activeTab === tab && <span className="absolute bottom-0 left-0 right-0 h-1 bg-black animate-slide-right" />}
                                         </button>
                                     ))}
                                 </div>
-
+                                
                                 {activeTab === 'products' && (
-                                    <div className="flex items-center gap-4 w-full md:w-auto">
-                                        <div className="relative flex-1 md:w-64">
-                                            <Icon icon="solar:magnifer-linear" className="absolute left-6 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                            <input
-                                                type="text"
+                                    <div className="flex items-center gap-6 w-full xl:w-auto">
+                                        <div className="relative flex-1 xl:w-80">
+                                            <input 
+                                                type="text" 
                                                 value={searchQuery}
                                                 onChange={e => setSearchQuery(e.target.value)}
-                                                placeholder="QUERY ARCHIVE..."
-                                                className="w-full h-14 pl-14 pr-6 bg-white border border-gray-100 focus:border-black rounded-[24px] text-[10px] font-black uppercase tracking-widest outline-none transition-all"
+                                                placeholder="FILTER.VAULT..."
+                                                className="w-full h-14 bg-transparent border-b border-black/10 focus:border-black text-[10px] font-black uppercase tracking-widest outline-none transition-all placeholder:text-black/10"
                                             />
                                         </div>
                                         <div className="relative">
-                                            <select
+                                            <select 
                                                 value={sortBy}
                                                 onChange={e => setSortBy(e.target.value)}
-                                                className="h-14 pl-6 pr-12 bg-white border border-gray-100 hover:border-black rounded-[24px] text-[10px] font-black uppercase tracking-widest outline-none transition-all appearance-none cursor-pointer"
+                                                className="h-14 bg-transparent pr-8 text-[10px] font-black uppercase tracking-widest outline-none cursor-pointer border-none appearance-none italic"
                                             >
-                                                <option value="newest">Latest Release</option>
-                                                <option value="price_asc">Investment: Low</option>
-                                                <option value="price_desc">Investment: High</option>
+                                                <option value="newest">LATEST_UNIT</option>
+                                                <option value="price_asc">INVESTMENT_MIN</option>
+                                                <option value="price_desc">INVESTMENT_MAX</option>
                                             </select>
-                                            <Icon icon="solar:alt-arrow-down-linear" className="absolute right-5 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none" />
+                                            <Icon icon="solar:alt-arrow-down-linear" className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none opacity-20" />
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Dynamic Content Rendering */}
-                            <div className="animate-fade-in">
-                                {activeTab === 'products' && (
-                                    <>
-                                        {loading ? (
-                                            <div className="grid-products">
-                                                {[...Array(6)].map((_, i) => <ProductCardSkeleton key={i} />)}
+                            {/* Dynamic Repository Content */}
+                            {activeTab === 'products' && (
+                                <div className="space-y-32">
+                                    {Object.entries(collections).map(([name, products], idx) => (
+                                        <section key={name} className="relative">
+                                            {/* Collection Signature */}
+                                            <div className="flex items-center gap-6 mb-16 overflow-hidden">
+                                                <span className="text-[12px] font-black text-black/10">0{idx + 1}</span>
+                                                <h3 className="text-4xl font-black uppercase tracking-tighter italic whitespace-nowrap">{name}</h3>
+                                                <div className="h-px bg-black/5 flex-1" />
                                             </div>
-                                        ) : vendorProducts.length > 0 ? (
-                                            <div className="grid-products">
-                                                {vendorProducts.map(p => <ProductCard key={p.id} product={p} onQuickView={setQuickViewProduct} />)}
-                                            </div>
-                                        ) : (
-                                            <div className="text-center py-40 bg-gray-50 rounded-[48px] border-4 border-dashed border-gray-100 flex flex-col items-center">
-                                                <div className="w-24 h-24 rounded-full bg-white shadow-xl flex items-center justify-center mb-10">
-                                                    <Icon icon="solar:minimalistic-magnifer-broken" className="w-10 h-10 text-gray-300" />
-                                                </div>
-                                                <h3 className="text-3xl font-black mb-4 tracking-tight text-black">Sequence Empty</h3>
-                                                <p className="text-gray-400 mb-12 max-w-sm mx-auto font-bold leading-relaxed">No artifacts match your current query parameters in this vault.</p>
-                                                <Button variant="primary" onClick={() => { setSearchQuery(''); setSortBy('newest'); }} className="h-16 px-12 rounded-[24px] bg-black text-white hover:scale-105 transition-all text-[10px] font-black uppercase tracking-widest shadow-2xl shadow-black/20">Clear Search Parameters</Button>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
 
-                                {activeTab === 'reviews' && (
-                                    <div className="grid md:grid-cols-2 gap-8">
-                                        <div className="p-10 bg-black text-white rounded-[40px] shadow-2xl relative overflow-hidden flex flex-col justify-center text-center">
-                                            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/10 to-transparent" />
-                                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 mb-6">Archive Reliability</h4>
-                                            <div className="text-7xl font-black mb-4 tracking-tighter text-[var(--color-brand)]">{vendor?.rating || 5.0}</div>
-                                            <div className="flex justify-center mb-4 gap-1">
-                                                {[1, 2, 3, 4, 5].map(s => <Icon key={s} icon="solar:star-bold" className={`w-5 h-5 ${s <= Math.floor(vendor?.rating || 5.0) ? 'text-[var(--color-brand)]' : 'text-white/10'}`} />)}
-                                            </div>
-                                            <p className="text-xs font-black uppercase tracking-widest text-white/40">Verified by {(vendor?.review_count || vendor?.reviewCount || 0).toLocaleString()} Participants</p>
-                                        </div>
-
-                                        <div className="space-y-6">
-                                            {[
-                                                { author: 'Michael T.', rating: 5, text: 'The authenticity of their archive is unmatched. Technical delivery was swift and secure.', date: '1 week ago' },
-                                                { author: 'Anna P.', rating: 5, text: 'Exceptional communication during the acquisition process. The products exceed documented specs.', date: '2 weeks ago' },
-                                                { author: 'David K.', rating: 4, text: 'Acquisition finalized successfully. Minor delay in logistics but support was highly coordinated.', date: '3 weeks ago' },
-                                            ].map((r, i) => (
-                                                <div key={i} className="p-8 bg-gray-50 rounded-[32px] border border-black/5 hover:border-black/20 transition-all">
-                                                    <div className="flex items-center justify-between mb-4">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-black font-black text-lg">{r.author[0]}</div>
-                                                            <div>
-                                                                <p className="font-black text-sm uppercase tracking-widest text-black leading-none mb-1">{r.author}</p>
-                                                                <p className="text-[10px] font-bold text-gray-400">{r.date}</p>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex gap-0.5">
-                                                            {Array.from({ length: 5 }).map((_, s) => (
-                                                                <Icon key={s} icon="solar:star-bold" className={`w-3 h-3 ${s < r.rating ? 'text-amber-400' : 'text-gray-200'}`} />
-                                                            ))}
-                                                        </div>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                                {products.map(p => (
+                                                    <div key={p.id} className="relative group">
+                                                        <ProductCard product={p} onQuickView={setQuickViewProduct} />
+                                                        {/* Blueprint Decoration */}
+                                                        <div className="absolute -top-4 -left-4 w-8 h-8 border-l border-t border-black/5 pointer-events-none group-hover:border-black/20 transition-colors" />
                                                     </div>
-                                                    <p className="text-sm font-bold text-gray-400 leading-relaxed italic">"{r.text}"</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {activeTab === 'policies' && (
-                                    <div className="grid md:grid-cols-2 gap-8">
-                                        {[
-                                            { title: 'Logistics Protocol', icon: 'solar:delivery-bold-duotone', content: 'Standard processing timeframe: 24–48 hours. Secure global transport via vetted carriers. Real-time encryption for all tracking vectors.' },
-                                            { title: 'Reversion Rights', icon: 'solar:refresh-square-bold-duotone', content: 'Protocol supports item reversion within 30 solar days of acquisition. Artifact must remain in original encrypted state and packaging.' },
-                                            { title: 'Authenticity Shield', icon: 'solar:shield-check-bold-duotone', content: 'All archived units carry 1-Year Minimum Hardware Certification. Comprehensive warranty coverage documented at point of sale.' },
-                                        ].map(p => (
-                                            <div key={p.title} className="p-10 bg-gray-50 rounded-[40px] border border-black/5 hover:border-black transition-all group">
-                                                <div className="w-16 h-16 rounded-[24px] bg-white shadow-xl flex items-center justify-center mb-8 group-hover:bg-black group-hover:text-white transition-all duration-500">
-                                                    <Icon icon={p.icon} className="w-8 h-8" />
-                                                </div>
-                                                <h3 className="text-xl font-black mb-4 tracking-tighter text-black uppercase">{p.title}</h3>
-                                                <p className="text-sm font-bold text-gray-400 leading-relaxed">{p.content}</p>
+                                                ))}
                                             </div>
-                                        ))}
+                                        </section>
+                                    ))}
+                                    
+                                    {vendorProducts.length === 0 && (
+                                        <div className="py-40 text-center bg-gray-50 border-2 border-dashed border-black/5">
+                                            <h3 className="text-4xl font-black uppercase text-black/10 italic">Empty.Sequence</h3>
+                                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-black/30 mt-4">Reset filter parameters to view artifacts.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeTab === 'reviews' && (
+                                <div className="space-y-8 max-w-3xl">
+                                    <div className="p-16 bg-black text-white mb-20 relative overflow-hidden group">
+                                         <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
+                                         <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-12">
+                                             <div className="text-center md:text-left">
+                                                 <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.5em] mb-4 italic">VAULT.RELIABILITY</p>
+                                                 <div className="text-9xl font-black italic italic leading-none">{vendor.rating}</div>
+                                             </div>
+                                             <div className="space-y-4 text-center md:text-right">
+                                                 <div className="flex gap-2 justify-center md:justify-end">
+                                                     {[1,2,3,4,5].map(s => <Icon key={s} icon="solar:star-bold" className={`w-8 h-8 ${s <= Math.floor(vendor.rating) ? 'text-[var(--color-brand)]' : 'text-white/10'}`} />)}
+                                                 </div>
+                                                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 italic">Verified Participant Satisfaction</p>
+                                             </div>
+                                         </div>
                                     </div>
-                                )}
-                            </div>
+                                    
+                                    <div className="grid gap-6">
+                                        {[1, 2, 3].map(i => (
+                                            <div key={i} className="bg-white border border-black/5 p-10 hover:border-black/20 transition-all">
+                                                <div className="flex justify-between items-center mb-6">
+                                                    <span className="text-[10px] font-black uppercase tracking-widest italic">Participant_{i * 102}</span>
+                                                    <span className="text-[8px] font-black text-black/20 uppercase tracking-widest">Protocol-ID: {Math.random().toString(36).substr(2, 9).toUpperCase()}</span>
+                                                </div>
+                                                <p className="text-gray-400 font-bold italic text-lg leading-relaxed">
+                                                    "The acquisition was finalized with exceptional technical accuracy. Artifact exceeds documented specifications."
+                                                </p>
+                                            </div>
+                                        )) }
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'policies' && (
+                                <div className="grid md:grid-cols-2 gap-10">
+                                     {[ 
+                                        { t: 'LOGISTICS.PROTOCOL', d: 'Standard secure delivery within 72 hours of protocol initiation. Global coverage supported.' },
+                                        { t: 'REVERSION.RIGHTS', d: '30-day artifact reversion available for non-synchronized units. Must maintain archival state.' },
+                                        { t: 'WARRANTY.SHIELD', d: '2-Year technical hardware protection against archival failure. Direct comms support.' },
+                                        { t: 'ENCRYPTION.LEVEL', d: 'Bank-level transactional encryption for every handshake. Privacy is our structural default.' }
+                                     ].map((p, i) => (
+                                        <div key={i} className="bg-white border border-black/5 p-12 hover:border-black transition-all group">
+                                             <h3 className="text-2xl font-black italic uppercase tracking-tighter mb-6 group-hover:text-[var(--color-brand)] transition-colors">{p.t}</h3>
+                                             <p className="text-gray-400 font-bold text-sm leading-relaxed">{p.d}</p>
+                                             <div className="mt-8 pt-8 border-t border-black/5 flex justify-between items-center opacity-20">
+                                                 <span className="text-[8px] font-black uppercase tracking-widest">Type-0{i+1}</span>
+                                                 <Icon icon="solar:shield-check-linear" className="w-5 h-5" />
+                                             </div>
+                                        </div>
+                                     ))}
+                                </div>
+                            )}
                         </div>
+
                     </div>
                 </div>
             </main>
-
-            {/* Recommendation Strip */}
-            <section className="bg-gray-50 py-24 border-t border-gray-100">
-                <div className="container">
-                    <div className="flex items-center justify-between mb-12">
-                        <div>
-                            <h2 className="text-3xl md:text-5xl font-black text-black tracking-tighter mb-2">Discovery Hub</h2>
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400">Other vetted archives you may find compelling</p>
-                        </div>
-                        <Link to="/vendors" className="h-14 px-10 border-2 border-black rounded-2xl flex items-center justify-center text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all">All Vaults</Link>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {mockVendors.filter(v => v.slug !== vendor.slug).slice(0, 3).map(v => (
-                            <Link key={v.slug} to={`/store/${v.slug}`} className="group relative overflow-hidden rounded-[40px] h-80">
-                                <img src={v.banner} alt={v.name} className="w-full h-full object-cover transition-transform duration-[1500ms] group-hover:scale-110" />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                                <div className="absolute inset-0 p-10 flex flex-col justify-end">
-                                    <div className="flex items-center gap-4 mb-4 translate-y-4 group-hover:translate-y-0 transition-transform duration-700">
-                                        <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-black font-black text-xl shadow-2xl">{v.avatar}</div>
-                                        <div>
-                                            <h4 className="text-2xl font-black text-white tracking-tighter leading-tight">{v.name}</h4>
-                                            <p className="text-[9px] font-black uppercase tracking-widest text-white/50">{v.tagline}</p>
-                                        </div>
-                                    </div>
-                                    <div className="h-0.5 w-0 bg-[var(--color-brand)] group-hover:w-full transition-all duration-700 delay-100" />
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                </div>
-            </section>
 
             <Footer />
             <QuickViewModal

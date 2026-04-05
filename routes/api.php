@@ -17,7 +17,7 @@ Route::get('vendors', [\App\Http\Controllers\Api\VendorController::class, 'index
 Route::get('vendors/featured', [\App\Http\Controllers\Api\VendorController::class, 'featured']);
 Route::get('vendors/{slug}', [\App\Http\Controllers\Api\VendorController::class, 'show']);
 
-Route::prefix('v1/vendor')->group(function () {
+Route::prefix('v1/vendor')->as('vendor.')->group(function () {
     // Authentication
     Route::post('/register', [\App\Http\Controllers\Api\Vendor\VendorAuthController::class, 'register']);
     Route::post('/login', [\App\Http\Controllers\Api\Vendor\VendorAuthController::class, 'login']);
@@ -47,7 +47,7 @@ Route::prefix('v1/vendor')->group(function () {
 // ─────────────────────────────────────────────────────────────────────────────
 // User / Customer Panel API
 // ─────────────────────────────────────────────────────────────────────────────
-Route::prefix('v1/user')->group(function () {
+Route::prefix('v1/user')->as('user.')->group(function () {
     Route::post('/login', [\App\Http\Controllers\Api\User\UserAuthController::class, 'login']);
     Route::post('/register', [\App\Http\Controllers\Api\User\UserAuthController::class, 'register']);
 
@@ -62,6 +62,7 @@ Route::prefix('v1/user')->group(function () {
 
     // Orders
     Route::get('/orders', [\App\Http\Controllers\Api\User\UserOrderController::class, 'index']);
+    Route::post('/orders', [\App\Http\Controllers\Api\User\UserOrderController::class, 'store']);
     Route::get('/orders/{id}', [\App\Http\Controllers\Api\User\UserOrderController::class, 'show']);
     Route::post('/orders/{id}/cancel', [\App\Http\Controllers\Api\User\UserOrderController::class, 'cancel']);
     Route::post('/orders/{id}/return', [\App\Http\Controllers\Api\User\UserOrderController::class, 'requestReturn']);
@@ -89,7 +90,7 @@ Route::prefix('v1/user')->group(function () {
 // ─────────────────────────────────────────────────────────────────────────────
 // Admin Panel API
 // ─────────────────────────────────────────────────────────────────────────────
-Route::prefix('v1/admin')->group(function () {
+Route::prefix('v1/admin')->as('admin.')->group(function () {
     // Public/Auth
     Route::post('/login', [\App\Http\Controllers\Api\Admin\AdminAuthController::class, 'login']);
 
@@ -140,6 +141,10 @@ Route::prefix('v1/admin')->group(function () {
         Route::post('/settings', [\App\Http\Controllers\Api\Admin\AdminSettingsController::class, 'update']);
         Route::get('/activity-logs', [\App\Http\Controllers\Api\Admin\AdminActivityController::class, 'index']);
         
+        // Slider Management
+        Route::apiResource('sliders', \App\Http\Controllers\Api\Admin\AdminSliderController::class);
+        Route::post('/sliders/reorder', [\App\Http\Controllers\Api\Admin\AdminSliderController::class, 'reorder']);
+
         // Advanced Operations
         Route::apiResource('languages', \App\Http\Controllers\Api\Admin\AdminLanguageController::class);
         Route::get('/notifications', [\App\Http\Controllers\Api\Admin\AdminNotificationController::class, 'index']);

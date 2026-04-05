@@ -3,6 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Header, Footer, Button } from '../components';
 import { Icon } from '@iconify/react';
 import { useCart } from '../context/CartContext';
+import api from '../api/axios';
+import { toast } from 'react-toastify';
 
 const savedAddresses = [
     { id: 1, name: 'Home', line1: '123 Main Street, Apt 4B', city: 'New York', state: 'NY', postal: '10001', isDefault: true },
@@ -57,13 +59,38 @@ const Checkout = () => {
     const shipping = shippingMethods.find(m => m.id === selectedShipping);
     const total = cartTotal + (shipping?.price || 0);
 
-    const handlePlaceOrder = () => {
+    const handlePlaceOrder = async () => {
         setIsPlacingOrder(true);
-        setTimeout(() => {
-            clearCart();
-            // Redirect to the new React dashboard orders page
-            navigate('/dashboard/orders');
-        }, 2000);
+        try {
+            const address = savedAddresses.find(a => a.id === selectedAddress);
+            const shippingAddrString = address
+                ? `${address.line1}, ${address.city}, ${address.state} ${address.postal}`
+                : "Custom Address";
+
+            const orderData = {
+                items: items.map(item => ({
+                    product_id: item.id,
+                    quantity: item.quantity,
+                    price: item.price
+                })),
+                shipping_address: shippingAddrString,
+                payment_method: paymentMethod,
+                total_amount: total
+            };
+
+            const response = await api.post('/api/v1/user/orders', orderData);
+
+            if (response.data.status === 'success') {
+                toast.success('Acquisition Finalized Successfully');
+                clearCart();
+                navigate('/dashboard/orders');
+            }
+        } catch (error) {
+            console.error('Order Error:', error);
+            toast.error(error.response?.data?.message || 'Failed to finalize acquisition');
+        } finally {
+            setIsPlacingOrder(false);
+        }
     };
 
     const OrderSummary = () => (

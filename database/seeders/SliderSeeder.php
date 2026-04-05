@@ -9,23 +9,35 @@ class SliderSeeder extends Seeder
 {
     public function run(): void
     {
+        Slider::truncate();
+
         Slider::create([
-            'title' => 'Curation Reimagined.',
-            'subtitle' => 'Experience the definitive multi-vendor destination. Meticulously curated, globally sourced, and delivered with uncompromising speed.',
-            'image' => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1600&h=800&fit=crop',
-            'button_text' => 'Experience Now',
+            'image' => '/storage/sliders/banner_fashion.png',
+            'title' => 'Summer Collection 2026',
+            'subtitle' => 'Discover the hottest trends of the season. Up to 50% off on selected fashion items, shoes & accessories.',
+            'button_text' => 'Shop Now',
             'button_link' => '/shop',
             'order' => 1,
             'status' => true,
         ]);
 
         Slider::create([
-            'title' => 'Future of Retail.',
-            'subtitle' => 'Next-gen commerce built for speed and luxury. Join the global artisan network today.',
-            'image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1600&h=800&fit=crop',
-            'button_text' => 'Join Now',
-            'button_link' => '/auth/register',
+            'image' => '/storage/sliders/banner_electronics.png',
+            'title' => 'Tech Deals Week',
+            'subtitle' => 'Latest smartphones, earbuds & smartwatches at unbeatable prices. Free shipping on orders over ৳2000.',
+            'button_text' => 'Explore Deals',
+            'button_link' => '/category/electronics',
             'order' => 2,
+            'status' => true,
+        ]);
+
+        Slider::create([
+            'image' => '/storage/sliders/banner_home.png',
+            'title' => 'Transform Your Space',
+            'subtitle' => 'Premium home decor & furniture collection. Create your dream living space with our curated selections.',
+            'button_text' => 'View Collection',
+            'button_link' => '/category/home-living',
+            'order' => 3,
             'status' => true,
         ]);
     }

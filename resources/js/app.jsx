@@ -67,6 +67,7 @@ import AdminBrands from './pages/Admin/AdminBrands';
 import AdminAuditLogs from './pages/Admin/AdminAuditLogs';
 import AdminFlashSales from './pages/Admin/AdminFlashSales';
 import AdminLanguages from './pages/Admin/AdminLanguages';
+import AdminSliders from './pages/Admin/AdminSliders';
 
 const App = () => {
     return (
@@ -146,6 +147,7 @@ const App = () => {
                                         <Route path="audit-logs" element={<AdminAuditLogs />} />
                                         <Route path="flash-sales" element={<AdminFlashSales />} />
                                         <Route path="languages" element={<AdminLanguages />} />
+                                        <Route path="sliders" element={<AdminSliders />} />
                                     </Route>
                                 </Route>
 

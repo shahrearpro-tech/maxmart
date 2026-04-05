@@ -62,21 +62,25 @@ const ProductCard = ({
     const discountPercent = displayOriginalPrice ? Math.round(((displayOriginalPrice - price) / displayOriginalPrice) * 100) : 0;
 
     return (
-        <div className={`group relative bg-white rounded-[32px] overflow-hidden transition-all duration-700 hover:shadow-2xl hover:-translate-y-2 border border-gray-100 flex ${layout === 'list' ? 'flex-col sm:flex-row items-center p-4 gap-6' : 'flex-col h-full'} ${className}`}>
+        <div className={`group relative bg-white rounded-[40px] overflow-hidden transition-all duration-1000 border border-transparent hover:border-black/5 hover:shadow-2xl hover:shadow-black/5 flex ${layout === 'list' ? 'flex-col sm:flex-row items-center p-4 gap-8' : 'flex-col h-full'} ${className}`}>
             {/* Image Section */}
-            <div className={`relative ${layout === 'list' ? 'w-full sm:w-56 aspect-square sm:aspect-auto sm:h-56 rounded-[24px] flex-shrink-0' : 'aspect-[4/5]'} overflow-hidden bg-gray-50`}>
+            <div className={`relative ${layout === 'list' ? 'w-full sm:w-64 aspect-square sm:aspect-auto sm:h-64 rounded-[32px] flex-shrink-0' : 'aspect-[3/4] rounded-[32px] m-2 mb-0'} overflow-hidden bg-gray-50`}>
+                
+                {/* Overlay Gradient on Hover */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 z-10 pointer-events-none" />
+
                 {/* Badges */}
-                <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
+                <div className="absolute top-5 left-5 z-20 flex flex-col gap-2">
                     {discountPercent > 0 && (
-                        <div className="bg-black text-white text-[10px] font-black px-3 py-1.5 rounded-full shadow-2xl uppercase tracking-widest flex items-center gap-1.5 backdrop-blur-md">
-                            <Icon icon="solar:tag-bold" className="w-3 h-3 text-[var(--color-brand)]" />
+                        <div className="bg-black text-white text-[9px] font-black px-4 py-2 rounded-[12px] shadow-2xl uppercase tracking-[0.2em] flex items-center gap-2 backdrop-blur-md">
+                            <Icon icon="solar:tag-bold" className="w-3.5 h-3.5 text-white" />
                             -{discountPercent}%
                         </div>
                     )}
                     {displayStock < 5 && displayStock > 0 && (
-                        <div className="bg-amber-500 text-white text-[10px] font-black px-3 py-1.5 rounded-full shadow-2xl uppercase tracking-widest flex items-center gap-1.5">
-                            <Icon icon="solar:fire-bold" className="w-3 h-3" />
-                            Limited
+                        <div className="bg-white text-black text-[9px] font-black px-4 py-2 rounded-[12px] shadow-2xl uppercase tracking-[0.2em] flex items-center gap-2">
+                            <Icon icon="solar:fire-bold" className="w-3.5 h-3.5" />
+                            Rare
                         </div>
                     )}
                 </div>
@@ -84,11 +88,11 @@ const ProductCard = ({
                 {/* Wishlist Button */}
                 <button
                     onClick={handleWishlistClick}
-                    className={`absolute top-4 right-4 z-20 w-11 h-11 rounded-full backdrop-blur-xl flex items-center justify-center transition-all duration-500 shadow-2xl ${isWishlisted ? 'bg-black text-[var(--color-brand)] scale-110' : 'bg-white/80 text-gray-400 hover:bg-black hover:text-white'}`}
+                    className={`absolute top-5 right-5 z-20 w-12 h-12 rounded-full backdrop-blur-xl flex items-center justify-center transition-all duration-700 shadow-xl border border-white/20 ${isWishlisted ? 'bg-black text-white scale-110' : 'bg-white/50 text-black hover:bg-black hover:text-white hover:border-black'}`}
                 >
                     <Icon
                         icon={isWishlisted ? "solar:heart-bold" : "solar:heart-linear"}
-                        className={`w-6 h-6 transition-transform duration-500 ${isWishlisted ? 'scale-110' : 'group-hover/btn:scale-125'}`}
+                        className={`w-5 h-5 transition-transform duration-700 ${isWishlisted ? 'scale-110' : 'group-hover/btn:scale-125'}`}
                     />
                 </button>
 
@@ -99,40 +103,40 @@ const ProductCard = ({
                     <img
                         src={image || 'https://images.unsplash.com/photo-1560393464-5c69a73c5770?w=600&h=800&fit=crop'}
                         alt={name}
-                        className={`w-full h-full object-cover transition-all duration-1000 group-hover:scale-110 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+                        className={`w-full h-full object-cover transition-all duration-[1500ms] group-hover:scale-110 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
                         onLoad={() => setImageLoaded(true)}
                     />
                 </Link>
 
                 {/* Glassmorphic Actions (Grid Only) */}
                 {layout === 'grid' && (
-                    <div className="absolute inset-x-4 bottom-4 z-20 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 flex gap-2">
+                    <div className="absolute inset-x-5 bottom-5 z-20 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700 flex gap-2">
                         <button
                             onClick={handleQuickView}
-                            className="flex-1 h-12 bg-white/90 backdrop-blur-xl hover:bg-black hover:text-white text-black text-[10px] font-black uppercase tracking-widest rounded-2xl flex items-center justify-center gap-2 transition-all shadow-2xl"
+                            className="flex-1 h-14 bg-white/30 backdrop-blur-xl hover:bg-white text-white hover:text-black border border-white/20 hover:border-white text-[10px] font-black uppercase tracking-[0.3em] rounded-[16px] flex items-center justify-center gap-2 transition-all shadow-2xl"
                         >
-                            <Icon icon="solar:eye-bold" className="w-4 h-4" />
-                            Explore
+                            <Icon icon="solar:minimalistic-magnifer-bold" className="w-4 h-4" />
+                            Inspect
                         </button>
                         <button
                             onClick={handleAddToCart}
                             disabled={displayStock === 0}
-                            className={`flex-1 h-12 text-[10px] font-black uppercase tracking-widest rounded-2xl flex items-center justify-center gap-2 transition-all shadow-2xl ${addedFeedback
-                                ? 'bg-emerald-500 text-white'
+                            className={`flex-1 h-14 text-[10px] font-black uppercase tracking-[0.3em] rounded-[16px] flex items-center justify-center gap-2 transition-all shadow-2xl ${addedFeedback
+                                ? 'bg-black text-white'
                                 : displayStock === 0
                                     ? 'bg-gray-400 text-white cursor-not-allowed'
-                                    : 'bg-black text-white hover:bg-[var(--color-brand)]'
+                                    : 'bg-white text-black hover:bg-black hover:text-white'
                                 }`}
                         >
                             {addedFeedback ? (
                                 <>
                                     <Icon icon="solar:check-read-bold" className="w-4 h-4" />
-                                    Added
+                                    Done
                                 </>
                             ) : (
                                 <>
                                     <Icon icon="solar:cart-large-bold" className="w-4 h-4" />
-                                    {displayStock === 0 ? 'Exhausted' : 'Acquire'}
+                                    {displayStock === 0 ? 'Empty' : 'Add'}
                                 </>
                             )}
                         </button>
@@ -141,24 +145,25 @@ const ProductCard = ({
             </div>
 
             {/* Content Section */}
-            <div className={`${layout === 'list' ? 'flex flex-col flex-1 py-4 sm:pr-8 w-full' : 'p-6 flex flex-col flex-1'}`}>
+            <div className={`${layout === 'list' ? 'flex flex-col flex-1 py-4 sm:pr-8 w-full' : 'p-6 sm:p-8 flex flex-col flex-1'}`}>
                 {/* Vendor & Status */}
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-4">
                     <Link
                         to={`/store/${vendor?.slug}`}
-                        className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-black transition-colors"
+                        className="text-[9px] font-black uppercase tracking-[0.3em] text-gray-400 hover:text-black transition-colors flex items-center gap-2"
                     >
+                        <div className="w-1.5 h-1.5 rounded-full bg-black/20" />
                         {vendor?.shop_name || vendor?.name}
                     </Link>
-                    <div className="flex items-center gap-1.5">
-                        <Icon icon="solar:star-bold" className="w-3 h-3 text-amber-400" />
-                        <span className="text-[10px] font-black tabular-nums">{rating}</span>
+                    <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1 rounded-full">
+                        <Icon icon="solar:star-bold" className="w-3 h-3 text-black" />
+                        <span className="text-[9px] font-black tabular-nums tracking-widest">{Number(rating).toFixed(1)}</span>
                     </div>
                 </div>
 
                 {/* Title */}
-                <Link to={`/product/${slug}`} className={`block ${layout === 'list' ? 'mb-4' : 'mb-6'}`}>
-                    <h3 className={`${layout === 'list' ? 'text-lg lg:text-xl' : 'text-sm'} font-black text-black uppercase tracking-tight leading-relaxed group-hover:text-[var(--color-brand)] transition-colors line-clamp-2`}>
+                <Link to={`/product/${slug}`} className={`block ${layout === 'list' ? 'mb-4' : 'mb-8'}`}>
+                    <h3 className={`${layout === 'list' ? 'text-xl lg:text-3xl' : 'text-base lg:text-lg'} font-black text-black uppercase tracking-tighter leading-none group-hover:text-gray-500 transition-colors line-clamp-2`}>
                         {name}
                     </h3>
                 </Link>
@@ -205,28 +210,28 @@ const ProductCard = ({
                 )}
 
                 {/* Footer Section */}
-                <div className={`mt-auto pt-5 border-t border-gray-100 flex items-center justify-between`}>
+                <div className={`mt-auto pt-6 border-t border-gray-100 flex items-center justify-between`}>
                     <div className="flex flex-col">
                         {displayOriginalPrice && typeof displayOriginalPrice === 'number' && displayOriginalPrice > price && (
-                            <span className="text-[10px] font-bold text-gray-300 line-through tracking-tighter tabular-nums mb-0.5">
-                                ${Number(displayOriginalPrice).toFixed(2)}
+                            <span className="text-[10px] font-black text-gray-300 line-through tracking-widest tabular-nums mb-1">
+                                USD {Number(displayOriginalPrice).toFixed(2)}
                             </span>
                         )}
-                        <span className={`${layout === 'list' ? 'text-2xl' : 'text-xl'} font-black text-black tracking-tighter tabular-nums`}>
+                        <span className={`${layout === 'list' ? 'text-3xl lg:text-4xl' : 'text-2xl'} font-black text-black tracking-tighter tabular-nums leading-none`}>
                             ${Number(price || 0).toFixed(2)}
                         </span>
                     </div>
 
                     {/* Minimalist Stock Indicator */}
                     <div className="flex flex-col items-end">
-                        <div className="h-1 w-12 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-1.5 w-16 bg-gray-100 rounded-full overflow-hidden">
                             <div
-                                className={`h-full rounded-full transition-all duration-1000 ${displayStock < 10 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                                className={`h-full rounded-full transition-all duration-1000 ${displayStock < 10 ? 'bg-amber-500' : 'bg-black'}`}
                                 style={{ width: `${Math.min(100, (displayStock / 20) * 100)}%` }}
                             />
                         </div>
-                        <span className="text-[8px] font-black uppercase tracking-widest text-gray-400 mt-1.5">
-                            {displayStock > 0 ? `${displayStock} available` : 'Sold Archive'}
+                        <span className="text-[8px] font-black uppercase tracking-[0.2em] text-gray-400 mt-2">
+                            {displayStock > 0 ? `${displayStock} IN VAULT` : 'SOLD OUT'}
                         </span>
                     </div>
                 </div>

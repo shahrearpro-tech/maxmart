@@ -19,6 +19,7 @@ const AdminLayout = () => {
         { label: 'Promotions', group: true },
         { path: '/admin/promotions', icon: 'solar:sale-bold-duotone', label: 'Coupons' },
         { path: '/admin/flash-sales', icon: 'solar:fire-bold-duotone', label: 'Flash Sales' },
+        { path: '/admin/sliders', icon: 'solar:slider-horizontal-bold-duotone', label: 'Sliders' },
         { label: 'Operations', group: true },
         { path: '/admin/users', icon: 'solar:users-group-rounded-bold-duotone', label: 'Users' },
         { path: '/admin/finance', icon: 'solar:wallet-money-bold-duotone', label: 'Finance' },
